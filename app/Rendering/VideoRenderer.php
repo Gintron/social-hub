@@ -232,6 +232,21 @@ final class VideoRenderer
     }
 
     /**
+     * Cut the track to the video, level it to the loudness the feeds normalise to anyway, and fade
+     * it out rather than letting the last beat stop mid-bar. The quote's moving video plays it the same way.
+     */
+    public function audioFilter(int $input, float $total): string
+    {
+        $fadeOut = min(self::AUDIO_FADE_OUT_SECONDS, $total / 3);
+
+        return sprintf(
+            '[%d:a]atrim=0:%.3f,asetpts=N/SR/TB,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100,'
+            .'afade=t=in:st=0:d=0.3,afade=t=out:st=%.3f:d=%.3f,aformat=channel_layouts=stereo[aout]',
+            $input, $total, max(0.0, $total - $fadeOut), $fadeOut,
+        );
+    }
+
+    /**
      * How long each slide stays on screen, in order. Only the last one may differ.
      *
      * @return list<float>
@@ -389,21 +404,6 @@ final class VideoRenderer
             .'setsar=1,format=yuv420p[v%d]',
             $index, self::WIDTH * 2, self::HEIGHT * 2, self::WIDTH * 2, self::HEIGHT * 2, $background,
             $zoom, $frames, self::WIDTH, self::HEIGHT, self::FPS, $index,
-        );
-    }
-
-    /**
-     * Cut the track to the video, level it to the loudness the feeds normalise to anyway, and fade
-     * it out rather than letting the last beat stop mid-bar.
-     */
-    private function audioFilter(int $input, float $total): string
-    {
-        $fadeOut = min(self::AUDIO_FADE_OUT_SECONDS, $total / 3);
-
-        return sprintf(
-            '[%d:a]atrim=0:%.3f,asetpts=N/SR/TB,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100,'
-            .'afade=t=in:st=0:d=0.3,afade=t=out:st=%.3f:d=%.3f,aformat=channel_layouts=stereo[aout]',
-            $input, $total, max(0.0, $total - $fadeOut), $fadeOut,
         );
     }
 

@@ -12,6 +12,7 @@ use App\Models\PostDraft;
 use App\Models\PostVariant;
 use App\Notifications\VoiceoverUnavailable;
 use App\Rendering\ImageRenderer;
+use App\Rendering\QuoteVideo\QuoteVideoRenderer;
 use App\Rendering\Scene;
 use App\Rendering\ScenePlanner;
 use App\Rendering\TemplateData;
@@ -99,6 +100,7 @@ final class RenderVideoJob implements ShouldQueue
         ScenePlanner $planner,
         Narrator $narrator,
         AdminNotifier $notifier,
+        QuoteVideoRenderer $quotes,
     ): void {
         $draft = PostDraft::query()->with(['brand', 'contentItems'])->find($this->draftId);
 
@@ -114,17 +116,20 @@ final class RenderVideoJob implements ShouldQueue
 
             [$narration, $voiceFailure] = $this->voice($narrator, $notifier, $draft, $scenes);
 
-            $asset = $video->slideshow(
-                $brand,
-                $slides,
-                $draft,
-                $this->secondsPerSlide,
-                audioPath: $brand->audioTrackPath($this->audio, $draft->id),
-                motion: $this->motion,
-                narration: $narration,
-                // A quote is read, not glanced at: its card is held for as long as its text takes.
-                minimumSeconds: array_map(fn (Scene $scene): ?float => $scene->readingSeconds(), $scenes),
-            );
+            $asset = QuoteVideoRenderer::applies($draft, $scenes, $this->voiceover, $this->motion, $this->templateKey)
+                // The brand's quote in motion: the same card and end card, with the words lighting up (`voice.quote_video`).
+                ? $quotes->render($draft, $scenes[0], $slides[0], $slides->get(1), $brand->audioTrackPath($this->audio, $draft->id), $this->secondsPerSlide)
+                : $video->slideshow(
+                    $brand,
+                    $slides,
+                    $draft,
+                    $this->secondsPerSlide,
+                    audioPath: $brand->audioTrackPath($this->audio, $draft->id),
+                    motion: $this->motion,
+                    narration: $narration,
+                    // A quote is read, not glanced at: its card is held for as long as its text takes.
+                    minimumSeconds: array_map(fn (Scene $scene): ?float => $scene->readingSeconds(), $scenes),
+                );
 
             // A recipe's video says where its link is, so a channel that says another place needs another file (PrepareVariantMedia).
             if ($draft->contentItems->first()?->kind === ContentKind::Recipe) {

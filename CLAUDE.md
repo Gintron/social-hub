@@ -134,7 +134,9 @@ Laravel 13 / PHP 8.4 / Filament 5 hub za objave na društvenim mrežama za više
   Zato `CaptionBuilder::quote` ne piše nijednu vlastitu riječ (redak ispod teksta je `cta.label` izvora, na njegovu
   jeziku), a predložak ne mijenja velika/mala slova reference („Iv 3,16“ velikim slovima je druga knjiga).
   Kartica citata drži se koliko treba za čitanje (`Scene::readingSeconds`, najviše 10 s: izvor šalje kratke tekstove,
-  hub ih ne reže). „Jedan citat dnevno uz pregled“ je postavka, ne kod: pravilo s `daily_cap` 1 i „Traži odobrenje“,
+  hub ih ne reže). Brend može tražiti karticu u pokretu (`voice.quote_video=motion`, `QuoteVideoRenderer`, `resources/quote-video`):
+  riječi pale jedna po jedna preko iste kartice, trajanje i završni poziv ostaju, a video s voice-overom ostaje mirna kartica.
+  „Jedan citat dnevno uz pregled“ je postavka, ne kod: pravilo s `daily_cap` 1 i „Traži odobrenje“,
   izvor koji daje prozor [danas, sutra] s `priority` što pada s datumom i `expires_at` = kraj dana. Pazi:
   `isPostableAt()` za vrste bez `min_days_valid` ne mjeri `expires_at` prema terminu, samo prema sada — nacrt
   napravljen nakon prozora objave dobije termin sutra i `PublishVariantJob` ga preskoči kao istekao.

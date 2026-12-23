@@ -9,6 +9,7 @@ use App\Drafting\DigestSeries;
 use App\Enums\ContentKind;
 use App\Filament\Support\VoiceoverPanel;
 use App\Models\Brand;
+use App\Rendering\QuoteVideo\QuoteVideoRenderer;
 use App\Rendering\VideoRenderer;
 use App\Support\Wording;
 use App\Voiceover\Ipa;
@@ -106,6 +107,10 @@ final class BrandForm
                                 Select::make('voice.video_style')->label('Ritam videa')
                                     ->options(['standard' => 'Blagi prijelazi', 'direct' => 'Izravni rezovi, kraći uvod'])
                                     ->helperText('Izravni rezovi: uvod do 2,5 s, ponude ostaju čitljive, završni poziv najmanje 3,5 s.'),
+                                Select::make('voice.quote_video')->label('Kartica citata u videu')
+                                    ->options([QuoteVideoRenderer::STYLE_STILL => 'Mirna kartica', QuoteVideoRenderer::STYLE_MOTION => 'Riječi pale jedna po jedna'])
+                                    ->placeholder('Mirna kartica')
+                                    ->helperText('Samo za objave vrste „citat“. Trajanje i završni poziv ostaju isti. Video s voice-overom ostaje mirna kartica.'),
                                 TextInput::make('voice.app_name')->label('Ime aplikacije u tekstu i glasu')
                                     ->placeholder('Isto kao ime brenda')
                                     ->helperText('Kako se aplikacija zove u rečenici „Recept i popis su u aplikaciji …“. Brend za drugo tržište ima ime tržišta („Listo Österreich“), a aplikacija se zove Listo.')
